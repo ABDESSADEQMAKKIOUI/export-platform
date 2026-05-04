@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Commercial | Plateforme Export</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/DemandesExport/Index"><i class="bi bi-globe2"></i> Plateforme Export</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/Commandes/Index"><i class="bi bi-bag-check"></i> Commandes clients</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/DemandesExport/Index"><i class="bi bi-file-earmark-text"></i> Demandes Export</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/DemandesExport/Create"><i class="bi bi-plus-circle"></i> Nouvelle Demande</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Clients/Index"><i class="bi bi-person-lines-fill"></i> Clients</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="nav-link text-warning"><i class="bi bi-person-circle"></i> @User.Identity!.Name</span>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="/Account/Logout" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-light ms-2">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-4">
+        @RenderBody()
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

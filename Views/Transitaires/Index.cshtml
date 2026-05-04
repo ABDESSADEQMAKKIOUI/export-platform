@@ -1,0 +1,35 @@
+@model IEnumerable<PlateformeExport.Models.Transitaire>
+@{
+    var isAdmin = User.IsInRole("Admin");
+    Layout = isAdmin ? "~/Views/Shared/_LayoutAdmin.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Transitaires";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-truck"></i> Transitaires</h2>
+    <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Nouveau transitaire</a>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-success">
+                <tr><th>Nom</th><th>Pays</th><th>Contact</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td>@t.Nom</td>
+                        <td>@t.Pays</td>
+                        <td>@t.Contact</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@t.TransitaireId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@t.TransitaireId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@t.TransitaireId" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

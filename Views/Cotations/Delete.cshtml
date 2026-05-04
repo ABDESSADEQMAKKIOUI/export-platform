@@ -1,0 +1,18 @@
+@model PlateformeExport.Models.Cotation
+@{ Layout = "~/Views/Shared/_LayoutLogisticien.cshtml"; ViewData["Title"] = "Supprimer cotation"; }
+
+<h2 class="mb-4 text-danger"><i class="bi bi-trash"></i> Supprimer cotation</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <p>Êtes-vous sûr de vouloir supprimer cette cotation ?</p>
+    <dl class="row">
+        <dt class="col-5">Client</dt><dd class="col-7">@Model.Demande?.Client?.Nom</dd>
+        <dt class="col-5">Transitaire</dt><dd class="col-7">@Model.Transitaire?.Nom</dd>
+        <dt class="col-5">Prix</dt><dd class="col-7 fw-bold">@Model.Prix.ToString("N2") €</dd>
+    </dl>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="CotationId" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

@@ -1,0 +1,229 @@
+@model PlateformeExport.Models.Cotation
+@{
+    Layout = "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Cotation #" + Model.CotationId;
+    var cmd = Model.Commande;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt"></i> Cotation #@Model.CotationId</h2>
+    <span class="badge bg-primary fs-6 px-3 py-2">@Model.DateCotation.ToString("dd/MM/yyyy HH:mm")</span>
+</div>
+
+<div class="row g-4">
+
+    @* ── Cotation summary ───────────────────────────────────────────────── *@
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header fw-bold bg-primary text-white">
+                <i class="bi bi-currency-euro"></i> Résumé cotation
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th class="text-muted" style="width:45%">Référence</th>
+                        <td><span class="badge bg-secondary">#@Model.CotationId</span></td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Prix transport</th>
+                        <td class="fw-bold text-primary fs-5">@Model.Prix.ToString("N2") €</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Date</th>
+                        <td>@Model.DateCotation.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(Model.Commentaire))
+                    {
+                        <tr>
+                            <th class="text-muted">Commentaire</th>
+                            <td class="small">@Model.Commentaire</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th class="text-muted">Transitaire</th>
+                        <td>
+                            @if (Model.Transitaire != null)
+                            {
+                                <strong>@Model.Transitaire.Nom</strong>
+                                <div class="text-muted small">@Model.Transitaire.Pays</div>
+                                <div class="text-muted small">@Model.Transitaire.Contact</div>
+                            }
+                            else if (cmd?.Transitaire != null)
+                            {
+                                <strong>@cmd.Transitaire.Nom</strong>
+                                <div class="text-muted small">@cmd.Transitaire.Pays</div>
+                                <div class="text-muted small">@cmd.Transitaire.Contact</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Non encore assigné</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* ── Commande block (only when cotation is linked to a Commande) ─────── *@
+    @if (cmd != null)
+    {
+        @* ── Client & commande info ─────────────────────────────────────── *@
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header fw-bold bg-light">
+                    <i class="bi bi-bag-check"></i> Commande #@cmd.CommandeId
+                    &nbsp;
+                    @{
+                        string badgeClass = cmd.Statut switch {
+                            "Demande reçue"      => "bg-secondary",
+                            "Stock vérifié"      => "bg-info text-dark",
+                            "Tarifs demandés"    => "bg-warning text-dark",
+                            "Cotation reçue"     => "bg-primary",
+                            "Offre envoyée"      => "bg-info",
+                            "Confirmée"          => "bg-success",
+                            "Rejetée"            => "bg-danger",
+                            "Documents préparés" => "bg-primary",
+                            "Expédiée"           => "bg-success",
+                            _                    => "bg-secondary"
+                        };
+                    }
+                    <span class="badge @badgeClass">@cmd.Statut</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="text-muted small mb-1">Client</div>
+                            <div class="fw-semibold">
+                                @cmd.Utilisateur?.Prenom @cmd.Utilisateur?.Nom
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small mb-1">Date de commande</div>
+                            <div>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+                    </div>
+
+                    @* Produits *@
+                    <div class="mb-3">
+                        <div class="fw-semibold mb-1"><i class="bi bi-list-ul"></i> Produits commandés</div>
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Réf.</th>
+                                    <th class="text-center">Qté</th>
+                                    <th>Unité</th>
+                                    <th>Poids unit.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var l in cmd.CommandeLignes)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@l.Produit?.Designation</td>
+                                        <td><span class="badge bg-light text-dark border">@l.Produit?.Reference</span></td>
+                                        <td class="text-center fw-bold">@l.Quantite</td>
+                                        <td class="text-muted">@l.Produit?.Unite</td>
+                                        <td class="text-muted">@l.Produit?.Poids.ToString("N2") kg</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="2" class="fw-semibold">Total articles</td>
+                                    <td class="text-center fw-bold">@cmd.CommandeLignes.Sum(l => l.Quantite)</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    @* Pricing breakdown *@
+                    <div class="fw-semibold mb-2"><i class="bi bi-calculator"></i> Récapitulatif tarifaire</div>
+                    <table class="table table-sm mb-0">
+                        @if (cmd.PrixTransport.HasValue)
+                        {
+                            <tr>
+                                <th style="width:55%">Prix transport (cotation logisticien)</th>
+                                <td class="fw-bold text-primary">@cmd.PrixTransport.Value.ToString("N2") €</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(cmd.CommentaireTransport))
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-muted small ps-3">@cmd.CommentaireTransport</td>
+                                </tr>
+                            }
+                        }
+                        @if (cmd.PrixOffert.HasValue)
+                        {
+                            <tr class="table-success">
+                                <th>Prix offert au client</th>
+                                <td class="fw-bold text-success fs-5">@cmd.PrixOffert.Value.ToString("N2") €</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(cmd.CommentaireOffre))
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-muted small ps-3">@cmd.CommentaireOffre</td>
+                                </tr>
+                            }
+                        }
+                        @if (!cmd.PrixTransport.HasValue && !cmd.PrixOffert.HasValue)
+                        {
+                            <tr>
+                                <td colspan="2" class="text-muted small">Aucun tarif enregistré.</td>
+                            </tr>
+                        }
+                    </table>
+
+                    @if (!string.IsNullOrWhiteSpace(cmd.CommentaireCommercial))
+                    {
+                        <div class="alert alert-light border mt-3 small mb-0">
+                            <i class="bi bi-chat-left-text"></i>
+                            <strong>Note commercial :</strong> @cmd.CommentaireCommercial
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ── DemandesExport block (legacy cotations not linked to a Commande) ── *@
+    @if (cmd == null && Model.Demande != null)
+    {
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header fw-bold bg-light">
+                    <i class="bi bi-file-earmark-text"></i> Demande d'export #@Model.Demande.DemandeId
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-5">Client</dt>
+                        <dd class="col-7">@Model.Demande.Client?.Nom (@Model.Demande.Client?.Pays)</dd>
+                        <dt class="col-5">Statut demande</dt>
+                        <dd class="col-7">@Model.Demande.Statut</dd>
+                        <dt class="col-5">Date demande</dt>
+                        <dd class="col-7">@Model.Demande.DateDemande.ToString("dd/MM/yyyy")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+<div class="mt-4 d-flex gap-2">
+    <a asp-action="Edit" asp-route-id="@Model.CotationId" class="btn btn-outline-success">
+        <i class="bi bi-pencil"></i> Modifier
+    </a>
+    @if (cmd != null)
+    {
+        <a asp-controller="Commandes" asp-action="Details" asp-route-id="@cmd.CommandeId"
+           class="btn btn-outline-primary">
+            <i class="bi bi-bag-check"></i> Voir la commande
+        </a>
+    }
+    <a asp-action="Index" class="btn btn-secondary ms-auto">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>

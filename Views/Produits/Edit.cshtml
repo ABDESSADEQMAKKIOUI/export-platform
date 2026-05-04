@@ -1,0 +1,28 @@
+@model PlateformeExport.Models.Produit
+@{ Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; ViewData["Title"] = "Modifier produit"; }
+
+<h2 class="mb-4"><i class="bi bi-pencil"></i> Modifier produit</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:550px;">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ProduitId" />
+        <div class="mb-3">
+            <label asp-for="Reference" class="form-label">Référence</label>
+            <input asp-for="Reference" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Designation" class="form-label">Désignation</label>
+            <input asp-for="Designation" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Poids" class="form-label">Poids</label>
+            <input asp-for="Poids" class="form-control" type="number" step="0.01" />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Unite" class="form-label">Unité</label>
+            <input asp-for="Unite" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-warning"><i class="bi bi-check-lg"></i> Enregistrer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

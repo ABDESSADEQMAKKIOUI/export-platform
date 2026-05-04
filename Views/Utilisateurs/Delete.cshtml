@@ -1,0 +1,17 @@
+@model PlateformeExport.Models.Utilisateur
+@{ Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; ViewData["Title"] = "Supprimer utilisateur"; }
+
+<h2 class="mb-4 text-danger"><i class="bi bi-trash"></i> Supprimer utilisateur</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <p>Êtes-vous sûr de vouloir supprimer <strong>@Model.Prenom @Model.Nom</strong> ?</p>
+    <dl class="row">
+        <dt class="col-4">Email</dt><dd class="col-8">@Model.Email</dd>
+        <dt class="col-4">Rôle</dt><dd class="col-8">@Model.Role?.Nom</dd>
+    </dl>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UtilisateurId" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

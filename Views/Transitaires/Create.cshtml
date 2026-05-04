@@ -1,0 +1,27 @@
+@model PlateformeExport.Models.Transitaire
+@{
+    var isAdmin = User.IsInRole("Admin");
+    Layout = isAdmin ? "~/Views/Shared/_LayoutAdmin.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Nouveau transitaire";
+}
+
+<h2 class="mb-4"><i class="bi bi-truck"></i> Nouveau transitaire</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:550px;">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label asp-for="Nom" class="form-label">Nom</label>
+            <input asp-for="Nom" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Pays" class="form-label">Pays</label>
+            <input asp-for="Pays" class="form-control" />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Contact" class="form-label">Contact</label>
+            <input asp-for="Contact" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Créer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

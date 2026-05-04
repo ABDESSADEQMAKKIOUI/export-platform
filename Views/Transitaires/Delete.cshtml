@@ -1,0 +1,21 @@
+@model PlateformeExport.Models.Transitaire
+@{
+    var isAdmin = User.IsInRole("Admin");
+    Layout = isAdmin ? "~/Views/Shared/_LayoutAdmin.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Supprimer transitaire";
+}
+
+<h2 class="mb-4 text-danger"><i class="bi bi-trash"></i> Supprimer transitaire</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <p>Êtes-vous sûr de vouloir supprimer <strong>@Model.Nom</strong> ?</p>
+    <dl class="row">
+        <dt class="col-4">Pays</dt><dd class="col-8">@Model.Pays</dd>
+        <dt class="col-4">Contact</dt><dd class="col-8">@Model.Contact</dd>
+    </dl>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="TransitaireId" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

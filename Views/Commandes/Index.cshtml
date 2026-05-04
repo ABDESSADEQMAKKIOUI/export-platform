@@ -1,0 +1,82 @@
+@model IEnumerable<PlateformeExport.Models.Commande>
+@{
+    var isClient = User.IsInRole("Client");
+    var isLogisticien = User.IsInRole("Logisticien");
+    Layout = isClient ? "~/Views/Shared/_LayoutClient.cshtml"
+           : isLogisticien ? "~/Views/Shared/_LayoutLogisticien.cshtml"
+           : "~/Views/Shared/_LayoutCommercial.cshtml";
+    ViewData["Title"] = isClient ? "Mes commandes" : "Commandes clients";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-bag-check"></i> @(isClient ? "Mes commandes" : "Commandes clients")</h2>
+    @if (isClient)
+    {
+        <a asp-action="Create" class="btn btn-info text-white">
+            <i class="bi bi-plus-lg"></i> Passer une commande
+        </a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        @(isClient ? "Vous n'avez pas encore passé de commande." : "Aucune commande client.")
+    </div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="@(isClient ? "table-info" : "table-primary")">
+                    <tr>
+                        <th>#</th>
+                        @if (!isClient) { <th>Client</th> }
+                        <th>Produits</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@c.CommandeId</td>
+                            @if (!isClient) { <td>@c.Utilisateur?.Prenom @c.Utilisateur?.Nom</td> }
+                            <td>
+                                <span class="badge bg-secondary">@c.CommandeLignes.Count produit(s)</span>
+                            </td>
+                            <td>@c.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @{
+                                    var badge = c.Statut switch {
+                                        "Demande reçue"      => "bg-secondary",
+                                        "Stock vérifié"      => "bg-info text-dark",
+                                        "Tarifs demandés"    => "bg-warning text-dark",
+                                        "Cotation reçue"     => "bg-primary",
+                                        "Offre envoyée"      => "bg-info",
+                                        "Confirmée"          => "bg-success",
+                                        "Rejetée"            => "bg-danger",
+                                        "Documents préparés" => "bg-primary",
+                                        "Expédiée"           => "bg-success",
+                                        _                    => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge @badge">@c.Statut</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@c.CommandeId"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i> Voir
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,409 @@
+@model PlateformeExport.Models.Commande
+@{
+    var isClient      = User.IsInRole("Client");
+    var isCommercial  = User.IsInRole("Commercial");
+    var isLogisticien = User.IsInRole("Logisticien");
+    Layout = isClient ? "~/Views/Shared/_LayoutClient.cshtml"
+           : isLogisticien ? "~/Views/Shared/_LayoutLogisticien.cshtml"
+           : "~/Views/Shared/_LayoutCommercial.cshtml";
+    ViewData["Title"] = "Commande #" + Model.CommandeId;
+
+    string badgeClass = Model.Statut switch {
+        "Demande reçue"      => "bg-secondary",
+        "Stock vérifié"      => "bg-info text-dark",
+        "Tarifs demandés"    => "bg-warning text-dark",
+        "Cotation reçue"     => "bg-primary",
+        "Offre envoyée"      => "bg-info",
+        "Confirmée"          => "bg-success",
+        "Rejetée"            => "bg-danger",
+        "Documents préparés" => "bg-primary",
+        "Expédiée"           => "bg-success",
+        _                    => "bg-secondary"
+    };
+
+    var steps = new[] {
+        "Demande reçue", "Stock vérifié", "Tarifs demandés",
+        "Cotation reçue", "Offre envoyée", "Confirmée", "Documents préparés", "Expédiée"
+    };
+    var currentStep = Array.IndexOf(steps, Model.Statut);
+    if (Model.Statut == "Rejetée") currentStep = -1;
+
+    var cotation = ViewBag.Cotation as PlateformeExport.Models.Cotation;
+    var transitaires = ViewBag.Transitaires as List<PlateformeExport.Models.Transitaire>;
+    var busyIds = ViewBag.BusyTransitaireIds as List<int> ?? new List<int>();
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-bag-check"></i> Commande #@Model.CommandeId</h2>
+    <span class="badge @badgeClass fs-6 px-3 py-2">@Model.Statut</span>
+</div>
+
+@if (currentStep >= 0)
+{
+    <div class="d-flex mb-4 gap-1 flex-wrap">
+        @for (int i = 0; i < steps.Length; i++)
+        {
+            var cls = i < currentStep  ? "bg-success text-white" :
+                      i == currentStep ? "bg-primary text-white" : "bg-light text-muted border";
+            <span class="badge @cls px-2 py-1" style="font-size:.75rem;">@(i+1). @steps[i]</span>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-danger mb-4">
+        <i class="bi bi-x-circle-fill"></i> Cette commande a été rejetée par le client.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header fw-bold bg-light">
+                <i class="bi bi-list-ul"></i> Produits commandés
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produit</th>
+                            <th>Réf.</th>
+                            <th class="text-center">Qté</th>
+                            <th>Unité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.CommandeLignes)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@l.Produit?.Designation</td>
+                                <td><span class="badge bg-light text-dark border">@l.Produit?.Reference</span></td>
+                                <td class="text-center fw-bold">@l.Quantite</td>
+                                <td class="text-muted">@l.Produit?.Unite</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="2" class="fw-semibold">Total articles</td>
+                            <td class="text-center fw-bold">@Model.CommandeLignes.Sum(l => l.Quantite)</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="card-footer text-muted small">
+                Client : <strong>@Model.Utilisateur?.Prenom @Model.Utilisateur?.Nom</strong>
+                &nbsp;|&nbsp; @Model.DateCommande.ToString("dd/MM/yyyy HH:mm")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header fw-bold bg-light">
+                <i class="bi bi-person-gear"></i> Actions
+            </div>
+            <div class="card-body">
+
+                @if (Model.PrixTransport.HasValue || Model.PrixOffert.HasValue)
+                {
+                    <table class="table table-sm mb-3">
+                        @if (Model.PrixTransport.HasValue)
+                        {
+                            <tr>
+                                <th>Prix transport</th>
+                                <td class="fw-bold">@Model.PrixTransport!.Value.ToString("N2") €</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.CommentaireTransport))
+                            {
+                                <tr><td colspan="2" class="text-muted small">@Model.CommentaireTransport</td></tr>
+                            }
+                        }
+                        @if (Model.PrixOffert.HasValue)
+                        {
+                            <tr>
+                                <th>Prix offert au client</th>
+                                <td class="fw-bold text-success fs-5">@Model.PrixOffert!.Value.ToString("N2") €</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.CommentaireOffre))
+                            {
+                                <tr><td colspan="2" class="text-muted small">@Model.CommentaireOffre</td></tr>
+                            }
+                        }
+                    </table>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.CommentaireCommercial))
+                {
+                    <div class="alert alert-light border mb-3 small">
+                        <i class="bi bi-chat-left-text"></i>
+                        <strong>Note commercial :</strong> @Model.CommentaireCommercial
+                    </div>
+                }
+
+                @* STEP 2 — Commercial valide le stock *@
+                @if (isCommercial && Model.Statut == "Demande reçue")
+                {
+                    <form asp-action="ValiderStock" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">Vérifiez la disponibilité du stock pour tous les articles.</p>
+                        <div class="mb-2">
+                            <textarea name="commentaire" class="form-control form-control-sm" rows="2"
+                                placeholder="Note de vérification (optionnel)..."></textarea>
+                        </div>
+                        <button class="btn btn-info w-100 text-white">
+                            <i class="bi bi-box-seam"></i> Valider le stock
+                        </button>
+                    </form>
+                }
+
+                @* STEP 3 — Commercial demande tarifs au logisticien *@
+                @if (isCommercial && Model.Statut == "Stock vérifié")
+                {
+                    <form asp-action="DemanderTarifs" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">Stock validé. Envoyez la demande de tarifs transport au logisticien.</p>
+                        <button class="btn btn-warning w-100">
+                            <i class="bi bi-send"></i> Demander tarifs au logisticien
+                        </button>
+                    </form>
+                }
+
+                @* STEP 4 — Logisticien soumet cotation transport *@
+                @if (isLogisticien && Model.Statut == "Tarifs demandés")
+                {
+                    <form asp-action="SoumettreCotation" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">Calculez les tarifs transport et soumettez votre cotation.</p>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Prix transport (€)</label>
+                            <input type="number" name="prixTransport" class="form-control" step="0.01" min="0" required />
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="commentaireTransport" class="form-control form-control-sm" rows="2"
+                                placeholder="Détails de la cotation (optionnel)..."></textarea>
+                        </div>
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-currency-euro"></i> Soumettre la cotation
+                        </button>
+                    </form>
+                }
+
+                @* STEP 5 — Commercial envoie offre au client *@
+                @if (isCommercial && Model.Statut == "Cotation reçue")
+                {
+                    <form asp-action="EnvoyerOffre" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">
+                            Prix transport reçu : <strong>@Model.PrixTransport!.Value.ToString("N2") €</strong>.
+                            Ajustez et envoyez l'offre finale au client.
+                        </p>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Prix total offert au client (€)</label>
+                            <input type="number" name="prixOffert" class="form-control" step="0.01" min="0"
+                                   value="@Model.PrixTransport" required />
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="commentaireOffre" class="form-control form-control-sm" rows="2"
+                                placeholder="Message accompagnant l'offre (optionnel)..."></textarea>
+                        </div>
+                        <button class="btn btn-success w-100">
+                            <i class="bi bi-send"></i> Envoyer l'offre au client
+                        </button>
+                    </form>
+                }
+
+                @* STEP 6 — Client confirme ou rejette *@
+                @if (isClient && Model.Statut == "Offre envoyée")
+                {
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-tag-fill"></i>
+                        Prix proposé : <strong class="fs-5">@Model.PrixOffert!.Value.ToString("N2") €</strong>
+                        @if (!string.IsNullOrWhiteSpace(Model.CommentaireOffre))
+                        {
+                            <div class="small mt-1">@Model.CommentaireOffre</div>
+                        }
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <form asp-action="ConfirmerCommande" asp-route-id="@Model.CommandeId" method="post">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-success w-100">
+                                    <i class="bi bi-check-circle"></i> Confirmer
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-6">
+                            <form asp-action="RejeterCommande" asp-route-id="@Model.CommandeId" method="post">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-danger w-100">
+                                    <i class="bi bi-x-circle"></i> Rejeter
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+
+                @* STEP 7 — Commercial prépare les documents *@
+                @if (isCommercial && Model.Statut == "Confirmée")
+                {
+                    <form asp-action="PreparerDocuments" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">Le client a confirmé la commande. Préparez les documents d'export.</p>
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-file-earmark-check"></i> Marquer documents préparés
+                        </button>
+                    </form>
+                }
+
+                @* STEP 8 — Logisticien assigne un transitaire et expédie *@
+                @if (isLogisticien && Model.Statut == "Documents préparés")
+                {
+                    <form asp-action="MarquerExpedition" asp-route-id="@Model.CommandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted small">Documents reçus. Sélectionnez un transitaire disponible et procédez à l'expédition.</p>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Transitaire</label>
+                            @if (transitaires != null && transitaires.Any())
+                            {
+                                <select name="transitaireId" class="form-select" required>
+                                    <option value="">-- Choisir un transitaire --</option>
+                                    @foreach (var t in transitaires)
+                                    {
+                                        var busy = busyIds.Contains(t.TransitaireId);
+                                        if (busy)
+                                        {
+                                            <option value="@t.TransitaireId" disabled style="color:#999;">
+                                                @t.Nom (@t.Pays) — Occupé
+                                            </option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@t.TransitaireId">
+                                                @t.Nom (@t.Pays) — Disponible
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                <div class="form-text">Les transitaires marqués <em>Occupé</em> ont déjà une commande en cours.</div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning p-2 small">
+                                    Aucun transitaire enregistré. Veuillez en ajouter dans la base.
+                                </div>
+                            }
+                        </div>
+                        <button class="btn btn-success w-100">
+                            <i class="bi bi-truck"></i> Assigner et marquer comme expédiée
+                        </button>
+                    </form>
+                }
+
+                @* Terminal: expédiée *@
+                @if (Model.Statut == "Expédiée")
+                {
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle-fill"></i> Commande expédiée avec succès. Processus terminé.
+                    </div>
+                    @if (Model.Transitaire != null)
+                    {
+                        <div class="mt-2 small text-muted">
+                            <i class="bi bi-truck"></i> Transitaire : <strong>@Model.Transitaire.Nom</strong>
+                            (@Model.Transitaire.Pays) — @Model.Transitaire.Contact
+                        </div>
+                    }
+                }
+
+                @* Terminal: rejetée *@
+                @if (Model.Statut == "Rejetée")
+                {
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-x-circle-fill"></i> Commande rejetée par le client.
+                    </div>
+                }
+
+                @* Waiting: aucune action requise pour ce rôle à ce stade *@
+                @if ((isClient && Model.Statut != "Offre envoyée" && Model.Statut != "Expédiée" && Model.Statut != "Rejetée" && Model.Statut != "Confirmée")
+                  || (isCommercial && (Model.Statut == "Tarifs demandés" || Model.Statut == "Documents préparés" || Model.Statut == "Expédiée"))
+                  || (isLogisticien && (Model.Statut == "Cotation reçue" || Model.Statut == "Offre envoyée" || Model.Statut == "Confirmée" || Model.Statut == "Expédiée")))
+                {
+                    <div class="alert alert-secondary mb-0">
+                        <i class="bi bi-hourglass-split"></i> En attente d'une action d'un autre intervenant.
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Cotation card — visible once the logisticien has submitted the transport quote *@
+@if (cotation != null)
+{
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 border-start border-4 border-primary">
+                <div class="card-header fw-bold bg-light">
+                    <i class="bi bi-receipt"></i> Cotation transport
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <th style="width:180px;">Référence</th>
+                            <td><span class="badge bg-secondary">#@cotation.CotationId</span></td>
+                        </tr>
+                        <tr>
+                            <th>Prix transport</th>
+                            <td class="fw-bold text-primary fs-5">@cotation.Prix.ToString("N2") €</td>
+                        </tr>
+                        <tr>
+                            <th>Date</th>
+                            <td>@cotation.DateCotation.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                        @if (!string.IsNullOrWhiteSpace(cotation.Commentaire))
+                        {
+                            <tr>
+                                <th>Commentaire</th>
+                                <td class="text-muted small">@cotation.Commentaire</td>
+                            </tr>
+                        }
+                        @if (cotation.Transitaire != null)
+                        {
+                            <tr>
+                                <th>Transitaire</th>
+                                <td>
+                                    <strong>@cotation.Transitaire.Nom</strong>
+                                    <span class="text-muted small"> — @cotation.Transitaire.Pays</span>
+                                </td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>

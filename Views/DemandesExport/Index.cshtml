@@ -1,0 +1,56 @@
+@model IEnumerable<PlateformeExport.Models.DemandesExport>
+@{
+    var isCommercial = User.IsInRole("Commercial");
+    Layout = isCommercial ? "~/Views/Shared/_LayoutCommercial.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Demandes d'export";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-file-earmark-text"></i> Demandes d'export</h2>
+    @if (isCommercial)
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvelle demande</a>
+    }
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="@(isCommercial ? "table-primary" : "table-success")">
+                <tr><th>#</th><th>Client</th><th>Produit</th><th>Quantité</th><th>Date</th><th>Statut</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td>@d.DemandeId</td>
+                        <td>@d.Client?.Nom</td>
+                        <td>@d.Produit?.Designation</td>
+                        <td>@d.Quantite</td>
+                        <td>@d.DateDemande.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @{
+                                var badgeClass = d.Statut switch {
+                                    "Créée" => "bg-secondary",
+                                    "En cours" => "bg-warning text-dark",
+                                    "Cotation obtenue" => "bg-success",
+                                    "Finalisée" => "bg-primary",
+                                    _ => "bg-light text-dark"
+                                };
+                            }
+                            <span class="badge @badgeClass">@d.Statut</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@d.DemandeId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            @if (isCommercial)
+                            {
+                                <a asp-action="Edit" asp-route-id="@d.DemandeId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@d.DemandeId" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

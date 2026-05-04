@@ -1,0 +1,83 @@
+@model PlateformeExport.Models.DemandesExport
+@{
+    var isCommercial = User.IsInRole("Commercial");
+    var isLogisticien = User.IsInRole("Logisticien");
+    Layout = isCommercial ? "~/Views/Shared/_LayoutCommercial.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Demande #" + Model.DemandeId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-file-earmark-text"></i> Demande #@Model.DemandeId</h2>
+    @{
+        var badgeClass = Model.Statut switch {
+            "Créée" => "bg-secondary",
+            "En cours" => "bg-warning text-dark",
+            "Cotation obtenue" => "bg-success",
+            "Finalisée" => "bg-primary",
+            _ => "bg-light text-dark"
+        };
+    }
+    <span class="badge @badgeClass fs-6">@Model.Statut</span>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-4 h-100">
+            <h5 class="fw-bold mb-3">Informations</h5>
+            <dl class="row mb-0">
+                <dt class="col-5">Client</dt><dd class="col-7">@Model.Client?.Nom</dd>
+                <dt class="col-5">Produit</dt><dd class="col-7">@Model.Produit?.Designation</dd>
+                <dt class="col-5">Quantité</dt><dd class="col-7">@Model.Quantite</dd>
+                <dt class="col-5">Date</dt><dd class="col-7">@Model.DateDemande.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-5">Commercial</dt><dd class="col-7">@Model.Utilisateur?.Prenom @Model.Utilisateur?.Nom</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Cotations</h5>
+                @if (isLogisticien)
+                {
+                    <form asp-action="ObtenirCotation" asp-route-id="@Model.DemandeId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="bi bi-currency-euro"></i> Obtenir cotation
+                        </button>
+                    </form>
+                }
+            </div>
+
+            @if (Model.Cotations.Any())
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Transitaire</th><th>Prix</th><th>Date</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Cotations)
+                        {
+                            <tr>
+                                <td>@c.Transitaire?.Nom</td>
+                                <td class="fw-bold text-success">@c.Prix.ToString("N2") €</td>
+                                <td>@c.DateCotation.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">Aucune cotation pour cette demande.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>

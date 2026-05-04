@@ -1,0 +1,16 @@
+@model PlateformeExport.Models.Transitaire
+@{
+    var isAdmin = User.IsInRole("Admin");
+    Layout = isAdmin ? "~/Views/Shared/_LayoutAdmin.cshtml" : "~/Views/Shared/_LayoutLogisticien.cshtml";
+    ViewData["Title"] = "Détail transitaire";
+}
+
+<h2 class="mb-4"><i class="bi bi-truck"></i> @Model.Nom</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <dl class="row">
+        <dt class="col-4">Pays</dt><dd class="col-8">@Model.Pays</dd>
+        <dt class="col-4">Contact</dt><dd class="col-8">@Model.Contact</dd>
+    </dl>
+    <a asp-action="Edit" asp-route-id="@Model.TransitaireId" class="btn btn-success btn-sm me-2"><i class="bi bi-pencil"></i> Modifier</a>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Retour</a>
+</div>

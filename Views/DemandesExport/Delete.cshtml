@@ -1,0 +1,19 @@
+@model PlateformeExport.Models.DemandesExport
+@{ Layout = "~/Views/Shared/_LayoutCommercial.cshtml"; ViewData["Title"] = "Supprimer demande"; }
+
+<h2 class="mb-4 text-danger"><i class="bi bi-trash"></i> Supprimer demande</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <p>Êtes-vous sûr de vouloir supprimer cette demande ?</p>
+    <dl class="row">
+        <dt class="col-4">Client</dt><dd class="col-8">@Model.Client?.Nom</dd>
+        <dt class="col-4">Produit</dt><dd class="col-8">@Model.Produit?.Designation</dd>
+        <dt class="col-4">Quantité</dt><dd class="col-8">@Model.Quantite</dd>
+        <dt class="col-4">Statut</dt><dd class="col-8">@Model.Statut</dd>
+    </dl>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DemandeId" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

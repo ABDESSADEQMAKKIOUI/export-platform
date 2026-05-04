@@ -1,0 +1,16 @@
+@model PlateformeExport.Models.Produit
+@{ Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; ViewData["Title"] = "Supprimer produit"; }
+
+<h2 class="mb-4 text-danger"><i class="bi bi-trash"></i> Supprimer produit</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <p>Êtes-vous sûr de vouloir supprimer <strong>@Model.Designation</strong> ?</p>
+    <dl class="row">
+        <dt class="col-4">Référence</dt><dd class="col-8">@Model.Reference</dd>
+    </dl>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ProduitId" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

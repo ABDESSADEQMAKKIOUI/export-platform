@@ -1,0 +1,27 @@
+@model PlateformeExport.Models.DemandesExport
+@{ Layout = "~/Views/Shared/_LayoutCommercial.cshtml"; ViewData["Title"] = "Modifier demande"; }
+
+<h2 class="mb-4"><i class="bi bi-pencil"></i> Modifier demande #@Model.DemandeId</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:550px;">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DemandeId" />
+        <input type="hidden" asp-for="UtilisateurId" />
+        <input type="hidden" asp-for="DateDemande" />
+        <input type="hidden" asp-for="Statut" />
+        <div class="mb-3">
+            <label asp-for="ClientId" class="form-label">Client</label>
+            <select asp-for="ClientId" class="form-select" asp-items="ViewBag.Clients"></select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ProduitId" class="form-label">Produit</label>
+            <select asp-for="ProduitId" class="form-select" asp-items="ViewBag.Produits"></select>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Quantite" class="form-label">Quantité</label>
+            <input asp-for="Quantite" class="form-control" type="number" min="1" />
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuler</a>
+    </form>
+</div>

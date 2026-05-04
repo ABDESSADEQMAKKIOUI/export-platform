@@ -1,0 +1,127 @@
+@model PlateformeExport.Models.CommandeCreateViewModel
+@{ Layout = "~/Views/Shared/_LayoutClient.cshtml"; ViewData["Title"] = "Passer une commande"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow border-0">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-cart-plus"></i> Nouvelle demande de cotation</h5>
+            </div>
+            <div class="card-body p-4">
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        { <div>@e.ErrorMessage</div> }
+                    </div>
+                }
+
+                <form asp-action="Create" method="post" id="commandeForm">
+                    @Html.AntiForgeryToken()
+
+                    <table class="table table-bordered align-middle" id="lignesTable">
+                        <thead class="table-info">
+                            <tr>
+                                <th>Produit</th>
+                                <th style="width:160px;">Quantité</th>
+                                <th style="width:60px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lignesBody">
+                            @for (int i = 0; i < Model.Lignes.Count; i++)
+                            {
+                                <tr class="ligne-row">
+                                    <td>
+                                        @{
+                                            var selectedId = Model.Lignes[i].ProduitId.ToString();
+                                        }
+                                        <select name="Lignes[@i].ProduitId" class="form-select produit-select" required>
+                                            <option value="0">-- Sélectionner --</option>
+                                            @foreach (var p in (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Produits)
+                                            {
+                                                if (p.Value == selectedId)
+                                                {
+                                                    <option value="@p.Value" selected="selected">@p.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@p.Value">@p.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input name="Lignes[@i].Quantite" type="number" min="1"
+                                               value="@Model.Lignes[i].Quantite" class="form-control" required />
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-ligne"
+                                                title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <button type="button" id="addLigne" class="btn btn-outline-info mb-4">
+                        <i class="bi bi-plus-circle"></i> Ajouter un produit
+                    </button>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info btn-lg text-white">
+                            <i class="bi bi-send"></i> Soumettre la commande
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const produitOptions = `@Html.Raw(string.Join("", ((List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Produits).Select(p => $"<option value=\"{p.Value}\">{System.Net.WebUtility.HtmlEncode(p.Text)}</option>")))`;
+
+    function reindexRows() {
+        document.querySelectorAll('#lignesBody .ligne-row').forEach((row, i) => {
+            row.querySelector('select').name = `Lignes[${i}].ProduitId`;
+            row.querySelector('input').name = `Lignes[${i}].Quantite`;
+        });
+    }
+
+    document.getElementById('addLigne').addEventListener('click', () => {
+        const idx = document.querySelectorAll('#lignesBody .ligne-row').length;
+        const tr = document.createElement('tr');
+        tr.className = 'ligne-row';
+        tr.innerHTML = `
+            <td>
+                <select name="Lignes[${idx}].ProduitId" class="form-select produit-select" required>
+                    <option value="0">-- Sélectionner --</option>
+                    ${produitOptions}
+                </select>
+            </td>
+            <td>
+                <input name="Lignes[${idx}].Quantite" type="number" min="1" value="1" class="form-control" required />
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-ligne" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>`;
+        document.getElementById('lignesBody').appendChild(tr);
+        tr.querySelector('.remove-ligne').addEventListener('click', function () {
+            tr.remove(); reindexRows();
+        });
+    });
+
+    document.querySelectorAll('.remove-ligne').forEach(btn => {
+        btn.addEventListener('click', function () {
+            this.closest('tr').remove(); reindexRows();
+        });
+    });
+</script>
+}

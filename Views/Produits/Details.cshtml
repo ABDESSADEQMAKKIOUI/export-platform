@@ -1,0 +1,12 @@
+@model PlateformeExport.Models.Produit
+@{ Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; ViewData["Title"] = "Détail produit"; }
+
+<h2 class="mb-4"><i class="bi bi-box-seam"></i> @Model.Designation</h2>
+<div class="card shadow-sm border-0 p-4" style="max-width:450px;">
+    <dl class="row">
+        <dt class="col-4">Référence</dt><dd class="col-8">@Model.Reference</dd>
+        <dt class="col-4">Poids</dt><dd class="col-8">@Model.Poids @Model.Unite</dd>
+    </dl>
+    <a asp-action="Edit" asp-route-id="@Model.ProduitId" class="btn btn-warning btn-sm me-2"><i class="bi bi-pencil"></i> Modifier</a>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Retour</a>
+</div>

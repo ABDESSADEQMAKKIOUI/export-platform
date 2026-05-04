@@ -1,0 +1,37 @@
+@model IEnumerable<PlateformeExport.Models.Client>
+@{
+    var isAdmin = User.IsInRole("Admin");
+    Layout = isAdmin ? "~/Views/Shared/_LayoutAdmin.cshtml" : "~/Views/Shared/_LayoutCommercial.cshtml";
+    ViewData["Title"] = "Clients";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person-lines-fill"></i> Clients</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau client</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-primary">
+                <tr><th>Nom</th><th>Email</th><th>Pays</th><th>Téléphone</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Nom</td>
+                        <td>@c.Email</td>
+                        <td>@c.Pays</td>
+                        <td>@c.Telephone</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.ClientId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@c.ClientId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@c.ClientId" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
