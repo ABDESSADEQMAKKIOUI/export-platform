@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PlateformeExport")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3248fdeddd767103ada8e5e81a3cd13bb1198e85")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b865397eae259e23bb90a9eb44d0199549251f89")]
 [assembly: System.Reflection.AssemblyProductAttribute("PlateformeExport")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PlateformeExport")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
