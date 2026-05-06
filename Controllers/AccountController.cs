@@ -53,11 +53,11 @@ public class AccountController : Controller
 
         return user.Role.Nom switch
         {
-            "Admin" => RedirectToAction("Index", "Admin"),
-            "Commercial" => RedirectToAction("Index", "Commandes"),
-            "Logisticien" => RedirectToAction("Index", "Commandes"),
-            "Client" => RedirectToAction("Index", "Commandes"),
-            _ => RedirectToAction("Login")
+            "Admin"       => RedirectToAction("Index", "Admin"),
+            "Commercial"  => RedirectToAction("Commercial", "Dashboard"),
+            "Logisticien" => RedirectToAction("Logisticien", "Dashboard"),
+            "Client"      => RedirectToAction("Index", "Commandes"),
+            _             => RedirectToAction("Login")
         };
     }
 

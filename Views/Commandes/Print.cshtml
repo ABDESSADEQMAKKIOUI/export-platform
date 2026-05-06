@@ -1,0 +1,148 @@
+@model PlateformeExport.Models.Commande
+@{
+    Layout = null;
+    var historique = ViewBag.Historique as List<PlateformeExport.Models.HistoriqueCommande> ?? new();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>Commande #@Model.CommandeId — Plateforme Export</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 13px; color: #222; margin: 30px; }
+        h1 { font-size: 20px; border-bottom: 2px solid #333; padding-bottom: 6px; }
+        h2 { font-size: 14px; margin-top: 20px; margin-bottom: 6px; border-bottom: 1px solid #ccc; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+        th { background: #f4f4f4; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge-success { background: #198754; color: #fff; }
+        .badge-danger  { background: #dc3545; color: #fff; }
+        .badge-primary { background: #0d6efd; color: #fff; }
+        .badge-warning { background: #ffc107; color: #222; }
+        .badge-secondary { background: #6c757d; color: #fff; }
+        .header-meta { color: #666; font-size: 12px; margin-bottom: 20px; }
+        .timeline li { list-style: none; padding: 4px 0; border-bottom: 1px solid #eee; }
+        .no-print { display: block; text-align: center; margin: 20px 0; }
+        @@media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <button onclick="window.print()" style="padding:8px 20px;font-size:14px;cursor:pointer;">
+        🖨️ Imprimer
+    </button>
+    <button onclick="window.close()" style="padding:8px 20px;font-size:14px;cursor:pointer;margin-left:10px;">
+        ✕ Fermer
+    </button>
+</div>
+
+<h1>Fiche Commande #@Model.CommandeId</h1>
+<div class="header-meta">
+    Plateforme Export &nbsp;|&nbsp; Générée le @DateTime.Now.ToString("dd/MM/yyyy à HH:mm")
+    &nbsp;|&nbsp; Client : <strong>@Model.Utilisateur?.Prenom @Model.Utilisateur?.Nom</strong>
+    &nbsp;|&nbsp; Date commande : <strong>@Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</strong>
+</div>
+
+<h2>Statut actuel</h2>
+@{
+    var badgeCss = Model.Statut switch {
+        "Expédiée"  => "badge-success",
+        "Rejetée"   => "badge-danger",
+        "Confirmée" => "badge-success",
+        "Offre envoyée" => "badge-primary",
+        "Tarifs demandés" => "badge-warning",
+        _ => "badge-secondary"
+    };
+}
+<span class="badge @badgeCss">@Model.Statut</span>
+
+<h2>Produits commandés</h2>
+<table>
+    <thead>
+        <tr><th>Désignation</th><th>Référence</th><th>Quantité</th><th>Unité</th><th>Poids unitaire</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var l in Model.CommandeLignes)
+        {
+            <tr>
+                <td>@l.Produit?.Designation</td>
+                <td>@l.Produit?.Reference</td>
+                <td><strong>@l.Quantite</strong></td>
+                <td>@l.Produit?.Unite</td>
+                <td>@l.Produit?.Poids kg</td>
+            </tr>
+        }
+        <tr>
+            <td colspan="2"><strong>Total articles</strong></td>
+            <td><strong>@Model.CommandeLignes.Sum(l => l.Quantite)</strong></td>
+            <td colspan="2"></td>
+        </tr>
+    </tbody>
+</table>
+
+@if (Model.PrixTransport.HasValue || Model.PrixOffert.HasValue)
+{
+    <h2>Informations tarifaires</h2>
+    <table>
+        @if (Model.PrixTransport.HasValue)
+        {
+            <tr><th style="width:200px;">Prix transport</th><td>@Model.PrixTransport!.Value.ToString("N2") €</td></tr>
+            @if (!string.IsNullOrWhiteSpace(Model.CommentaireTransport))
+            {
+                <tr><th>Note transport</th><td>@Model.CommentaireTransport</td></tr>
+            }
+        }
+        @if (Model.PrixOffert.HasValue)
+        {
+            <tr><th>Prix offert au client</th><td><strong>@Model.PrixOffert!.Value.ToString("N2") €</strong></td></tr>
+            @if (!string.IsNullOrWhiteSpace(Model.CommentaireOffre))
+            {
+                <tr><th>Message offre</th><td>@Model.CommentaireOffre</td></tr>
+            }
+        }
+    </table>
+}
+
+@if (Model.Transitaire != null)
+{
+    <h2>Transitaire assigné</h2>
+    <table>
+        <tr><th style="width:200px;">Nom</th><td>@Model.Transitaire.Nom</td></tr>
+        <tr><th>Pays</th><td>@Model.Transitaire.Pays</td></tr>
+        <tr><th>Contact</th><td>@Model.Transitaire.Contact</td></tr>
+    </table>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.CommentaireCommercial))
+{
+    <h2>Note Commercial</h2>
+    <p>@Model.CommentaireCommercial</p>
+}
+
+@if (historique.Any())
+{
+    <h2>Historique des statuts</h2>
+    <table>
+        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Modifié par</th></tr></thead>
+        <tbody>
+            @foreach (var h in historique)
+            {
+                <tr>
+                    <td>@h.DateModification.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(h.AncienStatut ?? "—")</td>
+                    <td><strong>@h.NouveauStatut</strong></td>
+                    <td>@h.ModifiePar</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div style="margin-top:40px;border-top:1px solid #ccc;padding-top:10px;font-size:11px;color:#999;">
+    Document généré par Plateforme Export — @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+</div>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+@using PlateformeExport.Models
+@model Utilisateur
+@{
+    var role = User.IsInRole("Admin") ? "Admin"
+             : User.IsInRole("Commercial") ? "Commercial"
+             : User.IsInRole("Logisticien") ? "Logisticien"
+             : "Client";
+    Layout = role == "Admin"       ? "~/Views/Shared/_LayoutAdmin.cshtml"
+           : role == "Commercial"  ? "~/Views/Shared/_LayoutCommercial.cshtml"
+           : role == "Logisticien" ? "~/Views/Shared/_LayoutLogisticien.cshtml"
+           : "~/Views/Shared/_LayoutClient.cshtml";
+    ViewData["Title"] = "Mon profil";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white fw-bold">
+                <i class="bi bi-person-circle"></i> Mon profil — @Model.Role?.Nom
+            </div>
+            <div class="card-body">
+                <form asp-action="Index" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Prénom</label>
+                            <input type="text" name="prenom" class="form-control" value="@Model.Prenom" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Nom</label>
+                            <input type="text" name="nom" class="form-control" value="@Model.Nom" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" value="@Model.Email" required />
+                    </div>
+
+                    <hr class="my-4" />
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-shield-lock"></i>
+                        Laissez ces champs vides pour conserver votre mot de passe actuel.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mot de passe actuel</label>
+                        <input type="password" name="motDePasseActuel" class="form-control"
+                               placeholder="Requis pour changer le mot de passe" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Nouveau mot de passe</label>
+                        <input type="password" name="nouveauMotDePasse" class="form-control"
+                               placeholder="Laissez vide pour ne pas modifier" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save"></i> Enregistrer les modifications
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

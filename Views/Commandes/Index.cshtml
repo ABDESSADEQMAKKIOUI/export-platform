@@ -6,6 +6,15 @@
            : isLogisticien ? "~/Views/Shared/_LayoutLogisticien.cshtml"
            : "~/Views/Shared/_LayoutCommercial.cshtml";
     ViewData["Title"] = isClient ? "Mes commandes" : "Commandes clients";
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string? search = ViewBag.Search;
+    string? statut = ViewBag.Statut;
+
+    var tousStatuts = new[] {
+        "Demande reçue", "Stock vérifié", "Tarifs demandés", "Cotation reçue",
+        "Offre envoyée", "Confirmée", "Rejetée", "Documents préparés", "Expédiée"
+    };
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -18,65 +27,108 @@
     }
 </div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        <i class="bi bi-info-circle"></i>
-        @(isClient ? "Vous n'avez pas encore passé de commande." : "Aucune commande client.")
-    </div>
-}
-else
-{
-    <div class="card shadow-sm border-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="@(isClient ? "table-info" : "table-primary")">
-                    <tr>
-                        <th>#</th>
-                        @if (!isClient) { <th>Client</th> }
-                        <th>Produits</th>
-                        <th>Date</th>
-                        <th>Statut</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var c in Model)
-                    {
-                        <tr>
-                            <td>@c.CommandeId</td>
-                            @if (!isClient) { <td>@c.Utilisateur?.Prenom @c.Utilisateur?.Nom</td> }
-                            <td>
-                                <span class="badge bg-secondary">@c.CommandeLignes.Count produit(s)</span>
-                            </td>
-                            <td>@c.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>
-                                @{
-                                    var badge = c.Statut switch {
-                                        "Demande reçue"      => "bg-secondary",
-                                        "Stock vérifié"      => "bg-info text-dark",
-                                        "Tarifs demandés"    => "bg-warning text-dark",
-                                        "Cotation reçue"     => "bg-primary",
-                                        "Offre envoyée"      => "bg-info",
-                                        "Confirmée"          => "bg-success",
-                                        "Rejetée"            => "bg-danger",
-                                        "Documents préparés" => "bg-primary",
-                                        "Expédiée"           => "bg-success",
-                                        _                    => "bg-secondary"
-                                    };
-                                }
-                                <span class="badge @badge">@c.Statut</span>
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Details" asp-route-id="@c.CommandeId"
-                                   class="btn btn-sm btn-outline-secondary">
-                                    <i class="bi bi-eye"></i> Voir
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<form method="get" class="mb-3 row g-2">
+    @if (!isClient)
+    {
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Rechercher par nom client ou n° commande..." />
         </div>
+    }
+    <div class="col-md-4">
+        <select name="statut" class="form-select">
+            <option value="">-- Tous les statuts --</option>
+            @foreach (var s in tousStatuts)
+            {
+                <option value="@s" selected="@(s == statut)">@s</option>
+            }
+        </select>
     </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Filtrer</button>
+        @if (!string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(statut))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
+        }
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="@(isClient ? "table-info" : "table-primary")">
+                <tr>
+                    <th>#</th>
+                    @if (!isClient) { <th>Client</th> }
+                    <th>Produits</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.CommandeId</td>
+                        @if (!isClient) { <td>@c.Utilisateur?.Prenom @c.Utilisateur?.Nom</td> }
+                        <td>
+                            <span class="badge bg-secondary">@c.CommandeLignes.Count produit(s)</span>
+                        </td>
+                        <td>@c.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @{
+                                var badge = c.Statut switch {
+                                    "Demande reçue"      => "bg-secondary",
+                                    "Stock vérifié"      => "bg-info text-dark",
+                                    "Tarifs demandés"    => "bg-warning text-dark",
+                                    "Cotation reçue"     => "bg-primary",
+                                    "Offre envoyée"      => "bg-info",
+                                    "Confirmée"          => "bg-success",
+                                    "Rejetée"            => "bg-danger",
+                                    "Documents préparés" => "bg-primary",
+                                    "Expédiée"           => "bg-success",
+                                    _                    => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badge">@c.Statut</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.CommandeId"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">Aucune commande trouvée.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-search="@search" asp-route-statut="@statut" asp-route-page="@(page - 1)">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@search" asp-route-statut="@statut" asp-route-page="@i">@i</a>
+                </li>
+            }
+            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-search="@search" asp-route-statut="@statut" asp-route-page="@(page + 1)">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
 }

@@ -28,6 +28,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Commande> Commandes { get; set; }
     public virtual DbSet<CommandeLigne> CommandeLignes { get; set; }
+    public virtual DbSet<HistoriqueCommande> HistoriqueCommandes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -171,6 +172,19 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.Produit).WithMany()
                 .HasForeignKey(d => d.ProduitId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        modelBuilder.Entity<HistoriqueCommande>(entity =>
+        {
+            entity.HasKey(e => e.HistoriqueId);
+            entity.Property(e => e.NouveauStatut).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.AncienStatut).HasMaxLength(100);
+            entity.Property(e => e.ModifiePar).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.DateModification).HasDefaultValueSql("(getdate())").HasColumnType("datetime");
+
+            entity.HasOne(d => d.Commande).WithMany()
+                .HasForeignKey(d => d.CommandeId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         OnModelCreatingPartial(modelBuilder);

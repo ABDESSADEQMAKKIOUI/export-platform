@@ -31,6 +31,7 @@
     var cotation = ViewBag.Cotation as PlateformeExport.Models.Cotation;
     var transitaires = ViewBag.Transitaires as List<PlateformeExport.Models.Transitaire>;
     var busyIds = ViewBag.BusyTransitaireIds as List<int> ?? new List<int>();
+    var historique = ViewBag.Historique as List<PlateformeExport.Models.HistoriqueCommande> ?? new();
 }
 
 @if (TempData["Success"] != null)
@@ -402,8 +403,43 @@ else
     </div>
 }
 
-<div class="mt-4">
+@if (historique.Any())
+{
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header fw-bold bg-light">
+                    <i class="bi bi-clock-history"></i> Historique des statuts
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var h in historique)
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-3 py-2">
+                                <span class="text-muted small" style="min-width:130px;">
+                                    @h.DateModification.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                                @if (h.AncienStatut != null)
+                                {
+                                    <span class="badge bg-secondary">@h.AncienStatut</span>
+                                    <i class="bi bi-arrow-right text-muted"></i>
+                                }
+                                <span class="badge bg-primary">@h.NouveauStatut</span>
+                                <span class="text-muted small ms-auto"><i class="bi bi-person"></i> @h.ModifiePar</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="mt-4 d-flex gap-2">
     <a asp-action="Index" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Retour
+    </a>
+    <a asp-action="Print" asp-route-id="@Model.CommandeId" target="_blank" class="btn btn-outline-dark">
+        <i class="bi bi-printer"></i> Imprimer / Exporter
     </a>
 </div>

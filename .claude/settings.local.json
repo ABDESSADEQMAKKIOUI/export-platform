@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\AbdessadeqELMAKKIOUI\\\\Desktop\\\\master\\\\export-platform\" -Recurse -File)",
+      "Bash(Select-Object -First 50)",
+      "Bash(Format-Table Name, FullName)",
+      "PowerShell(docker exec plateforme-export-db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"Dev@Passw0rd!\" -No -Q \"DROP DATABASE IF EXISTS PlateformeExport\")",
+      "PowerShell(docker exec -i plateforme-export-db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"Dev@Passw0rd!\" -No -i /dev/stdin)",
+      "PowerShell(docker cp \"C:\\\\Users\\\\AbdessadeqELMAKKIOUI\\\\Desktop\\\\master\\\\export-platform\\\\database.sql\" plateforme-export-db:/tmp/database.sql)",
+      "PowerShell(docker exec plateforme-export-db /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"Dev@Passw0rd!\" -No -i /tmp/database.sql)"
+    ]
+  }
+}

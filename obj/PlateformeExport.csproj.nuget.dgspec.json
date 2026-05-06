@@ -1,31 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Asus\\Desktop\\call\\asp\\PlateformeExport\\PlateformeExport.csproj": {}
+    "C:\\Users\\AbdessadeqELMAKKIOUI\\Desktop\\master\\export-platform\\PlateformeExport.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Asus\\Desktop\\call\\asp\\PlateformeExport\\PlateformeExport.csproj": {
+    "C:\\Users\\AbdessadeqELMAKKIOUI\\Desktop\\master\\export-platform\\PlateformeExport.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Asus\\Desktop\\call\\asp\\PlateformeExport\\PlateformeExport.csproj",
+        "projectUniqueName": "C:\\Users\\AbdessadeqELMAKKIOUI\\Desktop\\master\\export-platform\\PlateformeExport.csproj",
         "projectName": "PlateformeExport",
-        "projectPath": "C:\\Users\\Asus\\Desktop\\call\\asp\\PlateformeExport\\PlateformeExport.csproj",
-        "packagesPath": "C:\\Users\\Asus\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Asus\\Desktop\\call\\asp\\PlateformeExport\\obj\\",
+        "projectPath": "C:\\Users\\AbdessadeqELMAKKIOUI\\Desktop\\master\\export-platform\\PlateformeExport.csproj",
+        "packagesPath": "C:\\Users\\AbdessadeqELMAKKIOUI\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\AbdessadeqELMAKKIOUI\\Desktop\\master\\export-platform\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Asus\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\AbdessadeqELMAKKIOUI\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -44,7 +38,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net10.0": {
@@ -86,7 +80,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.101/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
